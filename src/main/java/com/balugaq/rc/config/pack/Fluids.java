@@ -15,7 +15,7 @@ import com.balugaq.rc.exceptions.IncompatibleMaterialException;
 import com.balugaq.rc.exceptions.MissingArgumentException;
 import com.balugaq.rc.util.MaterialUtil;
 import com.balugaq.rc.util.StringUtil;
-import io.github.pylonmc.rebar.fluid.tags.FluidTemperature;
+import io.github.pylonmc.rebar.fluid.properties.FluidTemperature;
 import lombok.Data;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;

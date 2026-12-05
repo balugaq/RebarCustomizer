@@ -5,6 +5,10 @@ build/
 !**/src/test/**/build/
 run/
 
+### 开服测试产物 ###
+server/
+.paper-cache/
+
 ### IntelliJ IDEA ###
 .idea/
 *.iws
