@@ -14,6 +14,7 @@ on:
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
       - 'gradle.properties'
+      - 'gradle/wrapper/**'
       - 'scripts/run-server.sh'
   pull_request:
     branches: [ "master", "main" ]
@@ -23,6 +24,7 @@ on:
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
       - 'gradle.properties'
+      - 'gradle/wrapper/**'
       - 'scripts/run-server.sh'
   workflow_dispatch:
     inputs:
