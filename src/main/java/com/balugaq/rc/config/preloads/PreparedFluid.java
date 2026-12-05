@@ -3,7 +3,7 @@ package com.balugaq.rc.config.preloads;
 import com.balugaq.rc.config.PageDesc;
 import com.balugaq.rc.config.PostLoadable;
 import com.balugaq.rc.config.RegisteredObjectID;
-import io.github.pylonmc.rebar.fluid.tags.FluidTemperature;
+import io.github.pylonmc.rebar.fluid.properties.FluidTemperature;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.jetbrains.annotations.Nullable;

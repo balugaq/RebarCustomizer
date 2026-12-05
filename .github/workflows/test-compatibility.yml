@@ -1,0 +1,158 @@
+name: Test Plugin Compatibility
+
+env:
+  # RebarCustomizer 编译目标随 Rebar/Pylon 的 -26.3 后缀走，默认只测 26.3；
+  # 手动触发可覆盖（其他 MC 版本需存在对应后缀的 Rebar/Pylon release 才能测）
+  DEFAULT_VERSIONS: '26.3'
+
+on:
+  push:
+    branches: [ "master", "main" ]
+    paths:
+      - 'src/main/**'
+      - 'gradle/libs.versions.toml'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'scripts/run-server.sh'
+  pull_request:
+    branches: [ "master", "main" ]
+    paths:
+      - 'src/main/**'
+      - 'gradle/libs.versions.toml'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'scripts/run-server.sh'
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: '要测试的 MC 版本，逗号分隔（留空用默认列表）'
+        required: false
+        default: '26.3'
+
+permissions:
+  actions: read
+
+jobs:
+  build:
+    name: Build (CI)
+    if: startsWith(github.event.head_commit.message, '[ci skip]') == false
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Paper 26.x 与本仓库 Java 工具链均为 25
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: ${{ runner.os }}-gradle
+
+      - name: Build with Gradle
+        run: gradle clean build -x test
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RebarCustomizer
+          path: build/libs/*.jar
+
+  prepare:
+    name: Prepare (split versions)
+    needs: build
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.split.outputs.versions }}
+    steps:
+      - name: Split versions input
+        id: split
+        env:
+          RAW: ${{ github.event.inputs.versions }}
+        run: |
+          [ -z "$RAW" ] && RAW="$DEFAULT_VERSIONS"
+          VERSIONS=$(echo "$RAW" | tr -d ' ' | tr ',' '\n' | jq -R . | jq -sc .)
+          echo "Test versions: $VERSIONS"
+          echo "versions=$VERSIONS" >> $GITHUB_OUTPUT
+
+  test:
+    name: Compatibility Test (MC ${{ matrix.version }})
+    needs: [ build, prepare ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        version: ${{ fromJson(needs.prepare.outputs.versions) }}
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Download plugin jar from build job
+        uses: actions/download-artifact@v4
+        with:
+          name: RebarCustomizer
+          path: build/libs
+
+      # 服务端 jar 缓存不挂 build 号：Paper 每日多发版，挂上等于每次 miss
+      - name: Cache Paper server
+        uses: actions/cache@v4
+        with:
+          path: |
+            .paper-cache
+            server/caches
+            server/libraries
+            server/versions
+          key: paper-server-${{ matrix.version }}-v1
+          restore-keys: |
+            paper-server-${{ matrix.version }}-
+
+      - name: Run Paper server and load plugin
+        id: run-server
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/run-server.sh "${{ matrix.version }}"
+
+      - name: Upload server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-log-${{ matrix.version }}
+          path: |
+            server/console.log
+            result-*.json
+          if-no-files-found: warn
+
+      - name: Report result
+        if: always()
+        run: |
+          echo "======== server console.log (tail) ========"
+          tail -60 server/console.log 2>/dev/null || true
+          cat result-*.json 2>/dev/null || true
+          [ -f result-${{ matrix.version }}.json ] || exit 1
+          STATUS=$(jq -r '.status' "result-${{ matrix.version }}.json")
+          if [ "$STATUS" != "success" ]; then
+            echo "::error::插件在 MC ${{ matrix.version }} 上未正常启用"
+            exit 1
+          fi
+          echo "✅ OK: 插件在 MC ${{ matrix.version }} 上正常启用"
