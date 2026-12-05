@@ -87,7 +87,7 @@ bukkit {
     name = project.properties["name"] as String
     main = project.properties["main-class"] as String
     version = project.version.toString()
-    apiVersion = "1.21"
+    apiVersion = "26.3"
     depend = listOf("Rebar")
     load = BukkitPluginDescription.PluginLoadOrder.STARTUP
     softDepend = listOf(
@@ -101,5 +101,5 @@ tasks.runServer {
         github("pylonmc", "pylon", pylonVersion, "pylon-$pylonVersion.jar")
     }
     maxHeapSize = "4G"
-    minecraftVersion("1.21.10")
+    minecraftVersion("26.3")
 }
