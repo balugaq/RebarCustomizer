@@ -20,7 +20,7 @@ BUILD_JSON=$(curl -sf "https://fill.papermc.io/v3/projects/paper/versions/$MCVER
 SERVER_URL=$(echo "$BUILD_JSON" | jq -r '.downloads["server:default"].url // empty')
 [ -n "$SERVER_URL" ] && [ "$SERVER_URL" != "null" ] || { echo "::error::找不到 Paper $MCVER 的服务端构建"; exit 1; }
 
-mkdir -p .paper-cache
+mkdir -p .paper-cache server
 find .paper-cache -type f -mtime +14 -delete 2>/dev/null || true
 CACHE_JAR=".paper-cache/server-paper-$MCVER.jar"
 if [ -s "$CACHE_JAR" ]; then
