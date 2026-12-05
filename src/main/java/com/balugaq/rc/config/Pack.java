@@ -13,7 +13,7 @@ import io.github.pylonmc.rebar.block.RebarBlock;
 import io.github.pylonmc.rebar.config.RebarConfig;
 import io.github.pylonmc.rebar.content.guide.RebarGuide;
 import io.github.pylonmc.rebar.fluid.RebarFluid;
-import io.github.pylonmc.rebar.fluid.tags.FluidTemperature;
+import io.github.pylonmc.rebar.fluid.properties.FluidTemperature;
 import io.github.pylonmc.rebar.guide.button.FluidButton;
 import io.github.pylonmc.rebar.guide.button.ItemButton;
 import io.github.pylonmc.rebar.item.RebarItem;
@@ -625,7 +625,7 @@ public class Pack implements FileObject<Pack> {
                 RegisteredObjectID id = e.id();
                 Material material = e.material();
                 FluidTemperature temperature = e.temperature();
-                RebarFluid fluid = new CustomFluid(id.key(), e.color(), material).addTag(temperature);
+                RebarFluid fluid = new CustomFluid(id.key(), e.color(), material).addProperty(temperature);
                 fluid.register();
                 Debug.debug("Registered Fluid: " + id.key());
                 fluids.getLoadedFluids().incrementAndGet();
