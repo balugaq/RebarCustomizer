@@ -117,7 +117,7 @@ public class CustomRecipeType extends ConfigurableRecipeType<RebarRecipe> {
         if (object == null) return s;
         for (FluidOrItemChoice r : readInputs(object)) {
             if (r instanceof ItemChoice item) {
-                for (var stack : item.getRepresentativeItems()) {
+                for (var stack : item.getExampleItems()) {
                     s.add(FluidOrItem.of(stack));
                 }
             } else if (r instanceof FluidChoice fluid) {

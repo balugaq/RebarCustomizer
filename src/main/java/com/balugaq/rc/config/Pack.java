@@ -540,7 +540,9 @@ public class Pack implements FileObject<Pack> {
                     RebarItem.suppressNameWarnings(id.key());
                     Class<? extends RebarItem> clazz = CustomItemBuilder.build(e);
                     if (blocks != null && blocks.getBlocks().containsKey(id)) {
-                        RebarItem.register(clazz, icon, id.key());
+                        // Rebar 0.47+: the item key comes from the template item; the block key is
+                        // attached through the returned registration context.
+                        RebarItem.register(clazz, icon).withBlock(id.key());
                     } else {
                         RebarItem.register(clazz, icon);
                     }
@@ -606,7 +608,8 @@ public class Pack implements FileObject<Pack> {
                     Material material = e.material();
 
                     Class<? extends RebarBlock> clazz = CustomBlockBuilder.build(e);
-                    RebarBlock.register(id.key(), material, clazz);
+                    // Rebar 0.48 changed the argument order to (class, material, key).
+                    RebarBlock.register(clazz, material, id.key());
                     //if (GlobalVars.getMultiBlockComponents(id.key()).isEmpty()) {
                     //}
                     Debug.debug("Registered Block: " + id.key());
