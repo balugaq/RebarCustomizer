@@ -1,7 +1,7 @@
 [versions]
 shadow = "9.6.1"
 pluginYml = "0.6.0"
-runPaper = "3.1.0"
+runPaper = "3.2.0"
 
 paperApi = "26.3.build.277-stable"
 rebar = "0.48.0-26.3"
